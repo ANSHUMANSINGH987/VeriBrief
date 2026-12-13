@@ -17,10 +17,11 @@ def clear_rate_limit_buckets() -> None:
 
 
 def test_health_endpoint() -> None:
-    """GET /health returns expected service metadata."""
-    response = client.get("/health")
-    assert response.status_code == 200
-    assert response.json() == {"status": "ok", "service": "veribrief"}
+    """GET /health and GET /api/health return expected service metadata."""
+    for path in ("/health", "/api/health"):
+        response = client.get(path)
+        assert response.status_code == 200
+        assert response.json() == {"status": "ok", "service": "veribrief"}
 
 
 def test_analyze_end_to_end_with_mocked_extractor(

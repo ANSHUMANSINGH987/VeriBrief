@@ -87,7 +87,7 @@ export function AuditTab({
               key={btn.key}
               type="button"
               onClick={() => onFilterChange(btn.key)}
-              className={`cursor-pointer border-[2.5px] border-ink px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
+              className={`cursor-pointer border-[2.5px] border-ink px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2 ${
                 isSelected
                   ? "bg-ink text-surface"
                   : "bg-surface text-ink hover:bg-neutral-tag"
@@ -166,7 +166,7 @@ export function AuditTab({
                       e.stopPropagation();
                       onSelectItem(item.id);
                     }}
-                    className="mt-3 block w-full cursor-pointer border-2 border-ink bg-canvas px-3 py-2 text-left font-mono text-xs text-ink transition-colors hover:bg-accent/50"
+                    className="mt-3 block w-full cursor-pointer border-2 border-ink bg-canvas px-3 py-2 text-left font-mono text-xs text-ink transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2"
                     title="Highlight verbatim quote in Original Client Request"
                   >
                     &ldquo;{item.verbatim_quote}&rdquo;

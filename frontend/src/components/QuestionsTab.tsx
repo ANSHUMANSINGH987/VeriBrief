@@ -79,7 +79,7 @@ export function QuestionsTab({
           <button
             type="button"
             onClick={() => onToneChange("whatsapp")}
-            className={`cursor-pointer border-r-[2.5px] border-ink px-3.5 py-1.5 font-mono text-xs font-bold uppercase transition-colors ${
+            className={`cursor-pointer border-r-[2.5px] border-ink px-3.5 py-1.5 font-mono text-xs font-bold uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2 ${
               tone === "whatsapp"
                 ? "bg-accent text-ink"
                 : "bg-surface text-ink hover:bg-neutral-tag"
@@ -90,7 +90,7 @@ export function QuestionsTab({
           <button
             type="button"
             onClick={() => onToneChange("email")}
-            className={`cursor-pointer px-3.5 py-1.5 font-mono text-xs font-bold uppercase transition-colors ${
+            className={`cursor-pointer px-3.5 py-1.5 font-mono text-xs font-bold uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2 ${
               tone === "email"
                 ? "bg-accent text-ink"
                 : "bg-surface text-ink hover:bg-neutral-tag"
@@ -117,7 +117,7 @@ export function QuestionsTab({
                   checked={isSelected}
                   aria-label={`Include question: ${question.question}`}
                   onChange={() => handleToggleQuestion(question.id)}
-                  className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[#111111]"
+                  className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[#111111] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2"
                 />
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
@@ -164,10 +164,13 @@ export function QuestionsTab({
             type="button"
             disabled={selectedCount === 0}
             onClick={handleCopyMessage}
-            className="cursor-pointer border-[2.5px] border-ink bg-accent px-4 py-2 font-mono text-xs font-bold uppercase text-ink shadow-[4px_4px_0px_#111111] transition-transform hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0px_#111111] disabled:cursor-not-allowed disabled:opacity-50"
+            className="cursor-pointer border-[2.5px] border-ink bg-accent px-4 py-2 font-mono text-xs font-bold uppercase text-ink shadow-[4px_4px_0px_#111111] transition-transform hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0px_#111111] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {copied ? "✓ Copied!" : "Copy Message for Client"}
           </button>
+          <span className="sr-only" aria-live="polite">
+            {copied ? "Client message copied to clipboard." : ""}
+          </span>
         </div>
 
         <pre className="overflow-x-auto whitespace-pre-wrap border-2 border-ink bg-surface p-4 font-sans text-sm leading-relaxed text-ink">

@@ -40,7 +40,7 @@ export function TopBar({
             <button
               type="button"
               onClick={onClearWorkspace}
-              className="cursor-pointer border-[2.5px] border-ink bg-missing px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-ink shadow-[4px_4px_0px_#111111] transition-transform hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#111111] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
+              className="cursor-pointer border-[2.5px] border-ink bg-missing px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-ink shadow-[4px_4px_0px_#111111] transition-transform hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#111111] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
             >
               Clear Workspace
             </button>
@@ -119,7 +119,7 @@ export function IntakePanel({
               onChange={(e) => onRawRequestChange(e.target.value)}
               disabled={isLoading}
               placeholder="Paste a WhatsApp message, email, or project note here..."
-              className="w-full resize-y border-[3px] border-ink bg-canvas p-4 font-sans text-base leading-relaxed text-ink placeholder:text-ink/45 focus:bg-surface focus:outline-none"
+              className="w-full resize-y border-[3px] border-ink bg-canvas p-4 font-sans text-base leading-relaxed text-ink placeholder:text-ink/45 focus:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2"
             />
           </div>
 
@@ -136,7 +136,7 @@ export function IntakePanel({
                     type="button"
                     disabled={isLoading}
                     onClick={() => onProjectTypeChange(option.value)}
-                    className={`cursor-pointer border-[2.5px] border-ink px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors ${
+                    className={`cursor-pointer border-[2.5px] border-ink px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2 ${
                       selected
                         ? "bg-ink text-surface"
                         : "bg-surface text-ink hover:bg-neutral-tag"
@@ -160,7 +160,7 @@ export function IntakePanel({
                   type="button"
                   disabled={isLoading}
                   onClick={() => onSelectSample(sample)}
-                  className="cursor-pointer border-[2.5px] border-ink bg-neutral-tag px-3 py-1.5 font-mono text-xs font-bold text-ink transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60"
+                  className="cursor-pointer border-[2.5px] border-ink bg-neutral-tag px-3 py-1.5 font-mono text-xs font-bold text-ink transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {sample.label}
                 </button>
@@ -173,7 +173,7 @@ export function IntakePanel({
               type="button"
               onClick={onSubmit}
               disabled={isLoading}
-              className="cursor-pointer border-[3px] border-ink bg-accent px-6 py-3 font-heading text-base font-bold uppercase tracking-wide text-ink shadow-[5px_5px_0px_#111111] transition-transform hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[3px_3px_0px_#111111] active:translate-x-[4px] active:translate-y-[4px] active:shadow-[1px_1px_0px_#111111] disabled:cursor-not-allowed disabled:opacity-60"
+              className="cursor-pointer border-[3px] border-ink bg-accent px-6 py-3 font-heading text-base font-bold uppercase tracking-wide text-ink shadow-[5px_5px_0px_#111111] transition-transform hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[3px_3px_0px_#111111] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2 active:translate-x-[4px] active:translate-y-[4px] active:shadow-[1px_1px_0px_#111111] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isLoading ? "Auditing Request..." : "Audit Request"}
             </button>
@@ -206,6 +206,7 @@ export function IntakePanel({
       {error && !isLoading && (
         <div
           role="alert"
+          aria-live="polite"
           className="border-[3px] border-[#F87171] bg-surface p-5 shadow-[5px_5px_0px_#111111]"
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
@@ -218,7 +219,7 @@ export function IntakePanel({
             <button
               type="button"
               onClick={onRetry}
-              className="cursor-pointer border-[2.5px] border-ink bg-surface px-4 py-1.5 font-mono text-xs font-bold uppercase text-ink shadow-[3px_3px_0px_#111111] transition-transform hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-accent hover:shadow-[2px_2px_0px_#111111]"
+              className="cursor-pointer border-[2.5px] border-ink bg-surface px-4 py-1.5 font-mono text-xs font-bold uppercase text-ink shadow-[3px_3px_0px_#111111] transition-transform hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-accent hover:shadow-[2px_2px_0px_#111111] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2"
             >
               Retry
             </button>

@@ -91,7 +91,7 @@ export default function Home() {
   };
 
   return (
-    <div className="flex flex-1 flex-col bg-canvas">
+    <div className="flex flex-1 flex-col overflow-x-hidden bg-canvas">
       <TopBar
         showClearWorkspace={Boolean(workspace)}
         onClearWorkspace={handleClearWorkspace}
@@ -120,6 +120,13 @@ export default function Home() {
           />
         )}
       </main>
+
+      <footer className="border-t-[2.5px] border-ink bg-surface px-4 py-3 text-center sm:px-6">
+        <p className="font-mono text-xs font-bold text-ink/80">
+          VeriBrief by Team Alpha Gambit (Anshuman Singh) • Zero-Storage Privacy
+          Mode
+        </p>
+      </footer>
     </div>
   );
 }

@@ -159,18 +159,25 @@ export function BriefTab({
           <button
             type="button"
             onClick={() => handleCopy("markdown")}
-            className="cursor-pointer border-[2.5px] border-ink bg-accent px-3.5 py-1.5 font-mono text-xs font-bold uppercase text-ink shadow-[3px_3px_0px_#111111] transition-transform hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0px_#111111]"
+            className="cursor-pointer border-[2.5px] border-ink bg-accent px-3.5 py-1.5 font-mono text-xs font-bold uppercase text-ink shadow-[3px_3px_0px_#111111] transition-transform hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0px_#111111] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2"
           >
             {copiedMode === "markdown" ? "✓ Copied!" : "Copy as Markdown"}
           </button>
           <button
             type="button"
             onClick={() => handleCopy("plain")}
-            className="cursor-pointer border-[2.5px] border-ink bg-surface px-3.5 py-1.5 font-mono text-xs font-bold uppercase text-ink shadow-[3px_3px_0px_#111111] transition-transform hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-neutral-tag hover:shadow-[2px_2px_0px_#111111]"
+            className="cursor-pointer border-[2.5px] border-ink bg-surface px-3.5 py-1.5 font-mono text-xs font-bold uppercase text-ink shadow-[3px_3px_0px_#111111] transition-transform hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-neutral-tag hover:shadow-[2px_2px_0px_#111111] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2"
           >
             {copiedMode === "plain" ? "✓ Copied!" : "Copy as Plain Text"}
           </button>
         </div>
+        <span className="sr-only" aria-live="polite">
+          {copiedMode === "markdown"
+            ? "Brief copied as Markdown."
+            : copiedMode === "plain"
+              ? "Brief copied as plain text."
+              : ""}
+        </span>
       </div>
 
       <section className="space-y-3">
@@ -222,7 +229,7 @@ export function BriefTab({
                     <button
                       type="button"
                       onClick={() => startResolvingField(field)}
-                      className="cursor-pointer border-2 border-ink bg-accent px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase text-ink shadow-[2px_2px_0px_#111111] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none"
+                      className="cursor-pointer border-2 border-ink bg-accent px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase text-ink shadow-[2px_2px_0px_#111111] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2"
                     >
                       Resolve
                     </button>
@@ -256,7 +263,7 @@ export function BriefTab({
                         type="button"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => commitFieldEdit(field.id, fieldDraft)}
-                        className="cursor-pointer border-2 border-ink bg-confirmed px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase text-ink"
+                        className="cursor-pointer border-2 border-ink bg-confirmed px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2"
                       >
                         Save
                       </button>
@@ -266,7 +273,7 @@ export function BriefTab({
                   <button
                     type="button"
                     onClick={() => startResolvingField(field)}
-                    className="cursor-pointer border-2 border-ink bg-missing px-2.5 py-1 font-mono text-xs font-bold text-ink hover:bg-missing/80"
+                    className="cursor-pointer border-2 border-ink bg-missing px-2.5 py-1 font-mono text-xs font-bold text-ink hover:bg-missing/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2"
                     title="Click to resolve this decision"
                   >
                     [To be confirmed]
@@ -318,7 +325,7 @@ export function BriefTab({
                   checked={item.checked}
                   aria-label={`Toggle ${item.text}`}
                   onChange={() => handleToggleChecklistItem(item.id)}
-                  className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[#111111]"
+                  className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[#111111] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2"
                 />
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <input
@@ -350,7 +357,7 @@ export function BriefTab({
                   type="button"
                   aria-label={`Remove ${item.text}`}
                   onClick={() => handleDeleteChecklistItem(item.id)}
-                  className="cursor-pointer border-2 border-ink bg-canvas px-2 py-0.5 font-mono text-xs font-bold text-ink hover:bg-missing"
+                  className="cursor-pointer border-2 border-ink bg-canvas px-2 py-0.5 font-mono text-xs font-bold text-ink hover:bg-missing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2"
                 >
                   ×
                 </button>
@@ -376,7 +383,7 @@ export function BriefTab({
           <button
             type="button"
             onClick={handleAddDeliverable}
-            className="cursor-pointer border-[2.5px] border-ink bg-confirmed px-4 py-2 font-mono text-xs font-bold uppercase text-ink shadow-[3px_3px_0px_#111111] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0px_#111111]"
+            className="cursor-pointer border-[2.5px] border-ink bg-confirmed px-4 py-2 font-mono text-xs font-bold uppercase text-ink shadow-[3px_3px_0px_#111111] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0px_#111111] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2"
           >
             + Add
           </button>
@@ -405,7 +412,7 @@ export function BriefTab({
                 type="button"
                 aria-label="Remove exclusion"
                 onClick={() => handleDeleteGuard(index)}
-                className="cursor-pointer border-2 border-ink bg-surface px-2 py-0.5 font-mono text-xs font-bold text-ink hover:bg-missing"
+                className="cursor-pointer border-2 border-ink bg-surface px-2 py-0.5 font-mono text-xs font-bold text-ink hover:bg-missing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2"
               >
                 ×
               </button>
@@ -430,7 +437,7 @@ export function BriefTab({
           <button
             type="button"
             onClick={handleAddExclusion}
-            className="cursor-pointer border-[2.5px] border-ink bg-surface px-4 py-2 font-mono text-xs font-bold uppercase text-ink shadow-[3px_3px_0px_#111111] hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-accent hover:shadow-[2px_2px_0px_#111111]"
+            className="cursor-pointer border-[2.5px] border-ink bg-surface px-4 py-2 font-mono text-xs font-bold uppercase text-ink shadow-[3px_3px_0px_#111111] hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-accent hover:shadow-[2px_2px_0px_#111111] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2"
           >
             + Add
           </button>

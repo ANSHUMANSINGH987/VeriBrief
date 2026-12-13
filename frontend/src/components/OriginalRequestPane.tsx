@@ -139,7 +139,7 @@ export function OriginalRequestPane({
         </span>
       </div>
 
-      <div className="max-h-[60vh] overflow-y-auto whitespace-pre-wrap border-[2.5px] border-ink bg-canvas p-4 font-sans text-sm leading-7 text-ink">
+      <div className="max-h-[60vh] overflow-y-auto break-words whitespace-pre-wrap border-[2.5px] border-ink bg-canvas p-4 font-sans text-sm leading-7 text-ink">
         {segments.map((segment) => {
           if (segment.kind === "text") {
             return <span key={segment.key}>{segment.text}</span>;
@@ -166,7 +166,7 @@ export function OriginalRequestPane({
                   onSelectItem(segment.item.id);
                 }
               }}
-              className={`cursor-pointer rounded-none px-0.5 text-ink transition-shadow ${colorClasses} ${
+              className={`cursor-pointer rounded-none px-0.5 text-ink transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] focus-visible:ring-offset-2 ${colorClasses} ${
                 isActive ? "ring-2 ring-[#111111]" : ""
               }`}
               title={`${segment.item.title} — click to inspect`}

@@ -25,6 +25,7 @@ export function ReadinessBar({
   return (
     <section
       aria-label="Scope Readiness and Verification Proof"
+      aria-live="polite"
       className="nb-card p-5"
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">

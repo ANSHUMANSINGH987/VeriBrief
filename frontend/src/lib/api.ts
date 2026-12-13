@@ -1,8 +1,8 @@
 import type { AnalyzeRequest, AnalyzeResponse } from "@/types/veribrief";
 
-const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
-).replace(/\/+$/, "");
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "")
+  .trim()
+  .replace(/\/+$/, "");
 
 export class ApiError extends Error {
   status?: number;
@@ -48,7 +48,7 @@ export async function analyzeRequest(
   let response: Response;
 
   try {
-    response = await fetch(`${API_BASE_URL}/api/analyze`, {
+    response = await fetch(`${API_BASE}/api/analyze`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -56,8 +56,9 @@ export async function analyzeRequest(
       body: JSON.stringify(payload),
     });
   } catch {
+    const target = API_BASE || "this origin (/api/analyze)";
     throw new ApiError(
-      `Unable to reach the VeriBrief backend at ${API_BASE_URL}. Confirm the API server is running and try again.`
+      `Unable to reach the VeriBrief API at ${target}. Please try again.`
     );
   }
 

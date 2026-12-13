@@ -4,6 +4,7 @@ import os
 import threading
 import time
 from collections import defaultdict, deque
+from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
@@ -21,9 +22,22 @@ from app.services.llm_extractor import LLMExtractorError, extract_audit_and_ques
 from app.services.quote_verifier import verify_and_ground_items
 
 load_dotenv()
+_BACKEND_ENV = Path(__file__).resolve().parents[3] / "backend" / ".env"
+if _BACKEND_ENV.is_file():
+    load_dotenv(_BACKEND_ENV, override=False)
+
+def _parse_allowed_origins(raw: str) -> list[str]:
+    """Parse comma-separated CORS origins, trimming whitespace and trailing slashes."""
+    origins: list[str] = []
+    for item in raw.split(","):
+        cleaned = item.strip().rstrip("/")
+        if cleaned:
+            origins.append(cleaned)
+    return origins
+
 
 raw_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000")
-allowed_origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
+allowed_origins = _parse_allowed_origins(raw_origins)
 
 RATE_LIMIT_REQUESTS = 20
 RATE_LIMIT_WINDOW_SECONDS = 60.0
@@ -52,12 +66,13 @@ def _enforce_rate_limit(client_ip: str) -> None:
         if len(bucket) >= RATE_LIMIT_REQUESTS:
             raise HTTPException(
                 status_code=429,
-                detail="Rate limit exceeded. Maximum 20 requests per minute.",
+                detail="Rate limit reached. Please wait a minute and try again.",
             )
         bucket.append(now)
 
 
 @app.get("/health")
+@app.get("/api/health")
 def health_check() -> dict[str, str]:
     """Return service health status."""
     return {"status": "ok", "service": "veribrief"}

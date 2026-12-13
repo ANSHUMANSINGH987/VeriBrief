@@ -19,7 +19,8 @@ from app.schemas import (
 )
 
 DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
-DEFAULT_TIMEOUT_MS = 30_000
+DEFAULT_TIMEOUT_MS = 25_000
+MAX_EXTRACTION_ATTEMPTS = 2
 
 
 class LLMExtractorError(Exception):
@@ -29,6 +30,10 @@ class LLMExtractorError(Exception):
         super().__init__(message)
         self.message = message
         self.status_code = status_code
+
+
+class _RetryableExtractionError(Exception):
+    """Internal marker for transient Gemini failures or malformed JSON."""
 
 
 class _ExtractedAuditItem(BaseModel):
@@ -312,6 +317,53 @@ def _build_user_prompt(raw_request: str, project_type: ProjectType) -> str:
     )
 
 
+def _call_gemini_once(
+    client: genai.Client,
+    model_name: str,
+    raw_request: str,
+    project_type: ProjectType,
+) -> _LLMExtractionPayload:
+    """Execute one structured Gemini call, classifying retryable vs fatal errors."""
+    try:
+        response = client.models.generate_content(
+            model=model_name,
+            contents=_build_user_prompt(raw_request, project_type),
+            config=types.GenerateContentConfig(
+                system_instruction=_SYSTEM_INSTRUCTION,
+                response_mime_type="application/json",
+                response_schema=_LLMExtractionPayload,
+                temperature=0.1,
+            ),
+        )
+    except genai_errors.APIError as exc:
+        code = getattr(exc, "code", None)
+        if code == 429:
+            raise _RetryableExtractionError("upstream rate limit") from exc
+        if code in (408, 500, 502, 503, 504) or code is None:
+            raise _RetryableExtractionError("transient upstream error") from exc
+        raise LLMExtractorError(
+            "The AI analysis service could not process this request right now. Please try again shortly.",
+            status_code=503,
+        ) from exc
+    except TimeoutError as exc:
+        raise _RetryableExtractionError("request timeout") from exc
+    except Exception as exc:
+        raise _RetryableExtractionError("unexpected connection error") from exc
+
+    parsed = getattr(response, "parsed", None)
+    if isinstance(parsed, _LLMExtractionPayload):
+        return parsed
+
+    raw_text = getattr(response, "text", None) or ""
+    if not raw_text.strip():
+        raise _RetryableExtractionError("empty model response")
+
+    try:
+        return _LLMExtractionPayload.model_validate(json.loads(raw_text))
+    except Exception as exc:
+        raise _RetryableExtractionError("malformed structured JSON") from exc
+
+
 def extract_audit_and_questions(
     raw_request: str,
     project_type: ProjectType = "general",
@@ -331,60 +383,34 @@ def extract_audit_and_questions(
             api_key=api_key,
             http_options=types.HttpOptions(timeout=DEFAULT_TIMEOUT_MS),
         )
-        response = client.models.generate_content(
-            model=model_name,
-            contents=_build_user_prompt(raw_request, project_type),
-            config=types.GenerateContentConfig(
-                system_instruction=_SYSTEM_INSTRUCTION,
-                response_mime_type="application/json",
-                response_schema=_LLMExtractionPayload,
-                temperature=0.1,
-            ),
-        )
-    except genai_errors.APIError as exc:
-        code = getattr(exc, "code", None)
-        if code in (408, 504):
-            raise LLMExtractorError(
-                "Gemini API request timed out. Please retry.",
-                status_code=504,
-            ) from exc
-        if code == 429:
-            raise LLMExtractorError(
-                "Gemini API rate limit exceeded. Please try again shortly.",
-                status_code=429,
-            ) from exc
-        raise LLMExtractorError(
-            f"Gemini API error ({code or 'unknown'}): {exc}",
-            status_code=502,
-        ) from exc
-    except TimeoutError as exc:
-        raise LLMExtractorError(
-            "Gemini API request timed out. Please retry.",
-            status_code=504,
-        ) from exc
     except Exception as exc:
         raise LLMExtractorError(
-            f"Failed to contact Gemini API: {exc}",
-            status_code=502,
+            "The AI analysis client could not be initialized. Please try again later.",
+            status_code=503,
         ) from exc
 
-    parsed = getattr(response, "parsed", None)
-    if isinstance(parsed, _LLMExtractionPayload):
-        payload = parsed
-    else:
-        raw_text = getattr(response, "text", None) or ""
-        if not raw_text.strip():
-            raise LLMExtractorError(
-                "Gemini API returned an empty response.",
-                status_code=502,
-            )
+    payload: Optional[_LLMExtractionPayload] = None
+    for attempt in range(MAX_EXTRACTION_ATTEMPTS):
         try:
-            payload = _LLMExtractionPayload.model_validate(json.loads(raw_text))
-        except Exception as exc:
-            raise LLMExtractorError(
-                f"Gemini API returned invalid structured JSON: {exc}",
-                status_code=502,
-            ) from exc
+            payload = _call_gemini_once(
+                client=client,
+                model_name=model_name,
+                raw_request=raw_request,
+                project_type=project_type,
+            )
+            break
+        except _RetryableExtractionError as exc:
+            if attempt == MAX_EXTRACTION_ATTEMPTS - 1:
+                raise LLMExtractorError(
+                    "The AI analysis service is temporarily unavailable or returned an invalid response. Please try again.",
+                    status_code=503,
+                ) from exc
+
+    if payload is None:
+        raise LLMExtractorError(
+            "The AI analysis service is temporarily unavailable. Please try again.",
+            status_code=503,
+        )
 
     audit_items = [
         AuditItem(
