@@ -18,6 +18,8 @@ export type ScopePillar =
   | "responsibilities"
   | "definition_of_done";
 
+export type QuestionTone = "whatsapp" | "email";
+
 export interface QuoteSpan {
   start: number;
   end: number;
@@ -42,6 +44,7 @@ export interface BriefField {
   label: string;
   value: string;
   status: AuditStatus;
+  user_confirmed?: boolean;
 }
 
 export interface ChecklistItem {
@@ -49,6 +52,7 @@ export interface ChecklistItem {
   text: string;
   source_quote: string;
   checked: boolean;
+  user_added?: boolean;
 }
 
 export interface ClientQuestion {
@@ -57,6 +61,7 @@ export interface ClientQuestion {
   pillar: ScopePillar;
   question: string;
   why_it_matters: string;
+  selected?: boolean;
 }
 
 export interface ReadinessScore {
@@ -89,4 +94,14 @@ export interface AnalyzeResponse {
   out_of_scope_guard: string[];
   client_questions: ClientQuestion[];
   verification_stats: VerificationStats;
+}
+
+export interface WorkspaceState {
+  analysis: AnalyzeResponse;
+  brief_fields: BriefField[];
+  deliverables_checklist: ChecklistItem[];
+  out_of_scope_guard: string[];
+  client_questions: ClientQuestion[];
+  question_tone: QuestionTone;
+  last_updated: string;
 }

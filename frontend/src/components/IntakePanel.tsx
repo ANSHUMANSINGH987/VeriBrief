@@ -11,11 +11,14 @@ const PROJECT_TYPES: Array<{ value: ProjectType; label: string }> = [
 ];
 
 interface TopBarProps {
-  showNewRequest: boolean;
-  onNewRequest: () => void;
+  showClearWorkspace: boolean;
+  onClearWorkspace: () => void;
 }
 
-export function TopBar({ showNewRequest, onNewRequest }: TopBarProps) {
+export function TopBar({
+  showClearWorkspace,
+  onClearWorkspace,
+}: TopBarProps) {
   return (
     <header className="border-b-[3px] border-ink bg-surface">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
@@ -28,15 +31,21 @@ export function TopBar({ showNewRequest, onNewRequest }: TopBarProps) {
           </span>
         </div>
 
-        {showNewRequest && (
-          <button
-            type="button"
-            onClick={onNewRequest}
-            className="cursor-pointer border-[2.5px] border-ink bg-surface px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-ink shadow-[4px_4px_0px_#111111] transition-transform hover:translate-x-[2px] hover:translate-y-[2px] hover:bg-accent hover:shadow-[2px_2px_0px_#111111] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
-          >
-            New Request
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="border-2 border-ink bg-canvas px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-ink/80">
+            LOCAL ONLY • ZERO SERVER STORAGE
+          </span>
+
+          {showClearWorkspace && (
+            <button
+              type="button"
+              onClick={onClearWorkspace}
+              className="cursor-pointer border-[2.5px] border-ink bg-missing px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-ink shadow-[4px_4px_0px_#111111] transition-transform hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#111111] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
+            >
+              Clear Workspace
+            </button>
+          )}
+        </div>
       </div>
     </header>
   );

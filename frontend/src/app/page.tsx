@@ -1,18 +1,31 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { IntakePanel, TopBar } from "@/components/IntakePanel";
 import { Workbench } from "@/components/Workbench";
 import { analyzeRequest, ApiError } from "@/lib/api";
 import type { SampleRequest } from "@/lib/samples";
-import type { AnalyzeResponse, ProjectType } from "@/types/veribrief";
+import {
+  clearWorkspace,
+  createWorkspaceFromAnalysis,
+  getServerWorkspaceSnapshot,
+  getWorkspaceSnapshot,
+  saveWorkspace,
+  subscribeWorkspace,
+} from "@/lib/storage";
+import type { ProjectType, WorkspaceState } from "@/types/veribrief";
 
 export default function Home() {
   const [rawRequest, setRawRequest] = useState("");
   const [projectType, setProjectType] = useState<ProjectType>("general");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<AnalyzeResponse | null>(null);
+
+  const workspace = useSyncExternalStore(
+    subscribeWorkspace,
+    getWorkspaceSnapshot,
+    getServerWorkspaceSnapshot
+  );
 
   const runAudit = async () => {
     const trimmedLength = rawRequest.trim().length;
@@ -37,7 +50,8 @@ export default function Home() {
         raw_request: rawRequest,
         project_type: projectType,
       });
-      setResult(response);
+      const nextWorkspace = createWorkspaceFromAnalysis(response);
+      saveWorkspace(nextWorkspace);
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);
@@ -51,14 +65,26 @@ export default function Home() {
     }
   };
 
+  const handleUpdateWorkspace = (
+    updater: (prev: WorkspaceState) => WorkspaceState
+  ) => {
+    const current = getWorkspaceSnapshot();
+    if (!current) return;
+    const updated: WorkspaceState = {
+      ...updater(current),
+      last_updated: new Date().toISOString(),
+    };
+    saveWorkspace(updated);
+  };
+
   const handleSelectSample = (sample: SampleRequest) => {
     setRawRequest(sample.text);
     setProjectType(sample.projectType);
     setError(null);
   };
 
-  const handleNewRequest = () => {
-    setResult(null);
+  const handleClearWorkspace = () => {
+    clearWorkspace();
     setError(null);
     setRawRequest("");
     setProjectType("general");
@@ -66,11 +92,17 @@ export default function Home() {
 
   return (
     <div className="flex flex-1 flex-col bg-canvas">
-      <TopBar showNewRequest={Boolean(result)} onNewRequest={handleNewRequest} />
+      <TopBar
+        showClearWorkspace={Boolean(workspace)}
+        onClearWorkspace={handleClearWorkspace}
+      />
 
       <main className="flex-1 px-4 py-8 sm:px-6">
-        {result ? (
-          <Workbench result={result} />
+        {workspace ? (
+          <Workbench
+            workspace={workspace}
+            onUpdateWorkspace={handleUpdateWorkspace}
+          />
         ) : (
           <IntakePanel
             rawRequest={rawRequest}
